@@ -78,7 +78,7 @@ public abstract class TagThaumcraft extends TagIntegration {
             if (player == null) return "0";
 
             try {
-                int warp = 0;
+                int warp = getItemWarp(player.getCurrentEquippedItem());
                 for (ItemStack armor : player.inventory.armorInventory) {
                     warp += getItemWarp(armor);
                 }
