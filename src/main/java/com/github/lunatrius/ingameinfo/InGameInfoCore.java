@@ -5,6 +5,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
@@ -67,6 +68,30 @@ public class InGameInfoCore {
         return configDirectory;
     }
 
+    /**
+     * Resolves a config file name, which may include subfolders, inside the given directory.
+     *
+     * @return the resolved file, or null if the name is not valid for the directory
+     */
+    private static File resolveConfigFile(File directory, String filename) {
+        try {
+            Path root = directory.toPath().normalize();
+            Path path = new File(directory, filename).toPath().normalize();
+            if (path.startsWith(root)) {
+                return path.toFile();
+            }
+        } catch (InvalidPathException ignored) {
+            // Reported below
+        }
+        Reference.logger.warn("Invalid config file name: {}", filename);
+        return null;
+    }
+
+    private boolean isConfigFile(String filename) {
+        File file = resolveConfigFile(configDirectory, filename);
+        return file != null && file.isFile();
+    }
+
     public void setConfigFileWithLocale() {
         if (baseConfigFileName != null) {
             setConfigFileWithLocale(baseConfigFileName);
@@ -83,16 +108,16 @@ public class InGameInfoCore {
         }
 
         String localeAwareFileName = getLocaleAwareFilename(filename);
-        if (new File(configDirectory, localeAwareFileName).isFile()) {
+        if (isConfigFile(localeAwareFileName)) {
             return true;
         }
 
-        return new File(configDirectory, filename).isFile();
+        return isConfigFile(filename);
     }
 
     public void setConfigFileWithLocale(String filename) {
         String localeAwareFileName = getLocaleAwareFilename(filename);
-        if (new File(configDirectory, localeAwareFileName).isFile()) {
+        if (isConfigFile(localeAwareFileName)) {
             setConfigFile(localeAwareFileName, filename);
         } else {
             setConfigFile(filename);
@@ -112,8 +137,8 @@ public class InGameInfoCore {
     }
 
     public boolean setConfigFile(String filename, String baseName) {
-        File file = new File(configDirectory, filename);
-        if (file.exists()) {
+        File file = resolveConfigFile(configDirectory, filename);
+        if (file != null && file.isFile()) {
             configFile = file;
             baseConfigFileName = baseName;
             if (filename.endsWith(Names.Files.EXT_XML)) {
@@ -232,7 +257,11 @@ public class InGameInfoCore {
 
     public boolean saveConfig(String filename) {
         IPrinter printer = null;
-        File file = new File(configDirectory, filename);
+        File file = resolveConfigFile(configDirectory, filename);
+        if (file == null) {
+            return false;
+        }
+
         if (filename.endsWith(Names.Files.EXT_XML)) {
             printer = new XmlPrinter();
         } else if (filename.endsWith(Names.Files.EXT_JSON)) {
@@ -245,21 +274,22 @@ public class InGameInfoCore {
     }
 
     public void moveConfig(File directory, String fileName) {
-        File originalFile = new File(directory, fileName);
-        if (!originalFile.isFile()) return;
-        Path source = originalFile.toPath();
         Path subdirectory = directory.toPath().resolve(Names.Files.SUBDIRECTORY);
-        Path destination = subdirectory.resolve(fileName).normalize();
-        if (!destination.startsWith(directory.toPath())) {
-            // Maybe we don't need but just in case
-            throw new RuntimeException("Failed to move file: " + destination);
-        }
+        File originalFile = resolveConfigFile(directory, fileName);
+        File destinationFile = resolveConfigFile(subdirectory.toFile(), fileName);
+        if (originalFile == null || destinationFile == null) return;
+        // The name must also exist as written, not only after it is simplified
+        if (!originalFile.isFile() || !new File(directory, fileName).isFile()) return;
+        // Custom named files already in the subdirectory take priority
+        if (destinationFile.exists() && !fileName.equals(Names.Files.FILE_XML)) return;
+        Path source = originalFile.toPath();
+        Path destination = destinationFile.toPath();
         try {
             if (!subdirectory.toFile().isDirectory()) {
                 Files.createDirectory(subdirectory);
             }
             // noinspection ResultOfMethodCallIgnored
-            destination.toFile().createNewFile();
+            destinationFile.createNewFile();
             Files.move(source, destination, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new RuntimeException(e);
