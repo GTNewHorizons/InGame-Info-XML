@@ -138,7 +138,7 @@ public class InGameInfoCore {
 
     public boolean setConfigFile(String filename, String baseName) {
         File file = resolveConfigFile(configDirectory, filename);
-        if (file != null && file.exists()) {
+        if (file != null && file.isFile()) {
             configFile = file;
             baseConfigFileName = baseName;
             if (filename.endsWith(Names.Files.EXT_XML)) {
