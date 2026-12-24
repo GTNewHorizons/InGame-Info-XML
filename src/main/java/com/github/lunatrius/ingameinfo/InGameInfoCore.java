@@ -278,6 +278,8 @@ public class InGameInfoCore {
         File originalFile = resolveConfigFile(directory, fileName);
         File destinationFile = resolveConfigFile(subdirectory.toFile(), fileName);
         if (originalFile == null || destinationFile == null || !originalFile.isFile()) return;
+        // Custom named files already in the subdirectory take priority
+        if (destinationFile.exists() && !destinationFile.getName().startsWith(Names.Files.NAME)) return;
         Path source = originalFile.toPath();
         Path destination = destinationFile.toPath();
         try {
