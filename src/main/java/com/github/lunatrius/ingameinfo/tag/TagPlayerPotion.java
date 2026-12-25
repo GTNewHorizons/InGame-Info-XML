@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import com.github.lunatrius.ingameinfo.client.gui.Info;
 import com.github.lunatrius.ingameinfo.client.gui.InfoIcon;
 import com.github.lunatrius.ingameinfo.client.gui.InfoText;
+import com.github.lunatrius.ingameinfo.handler.ConfigurationHandler;
 import com.github.lunatrius.ingameinfo.tag.registry.TagRegistry;
 
 public abstract class TagPlayerPotion extends Tag {
@@ -46,7 +47,7 @@ public abstract class TagPlayerPotion extends Tag {
 
     @Override
     public int getMaximumIndex() {
-        return MAXIMUM_INDEX - 1;
+        return Integer.min(MAXIMUM_INDEX, ConfigurationHandler.numEffectSlots) - 1;
     }
 
     @Override
@@ -204,7 +205,8 @@ public abstract class TagPlayerPotion extends Tag {
     }
 
     public static void register() {
-        for (int i = 0; i < MAXIMUM_INDEX; i++) {
+        int m = Integer.min(MAXIMUM_INDEX, ConfigurationHandler.numEffectSlots);
+        for (int i = 0; i < m; i++) {
             TagRegistry.INSTANCE.register(new Effect(i).setName("potioneffect"));
             TagRegistry.INSTANCE.register(new Duration(i).setName("potionduration"));
             TagRegistry.INSTANCE.register(new DurationTicks(i).setName("potiondurationticks"));

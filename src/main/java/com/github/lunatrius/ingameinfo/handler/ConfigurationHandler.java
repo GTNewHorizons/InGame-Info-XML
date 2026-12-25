@@ -27,6 +27,7 @@ public class ConfigurationHandler {
     public static final boolean SHOW_IN_CHAT_DEFAULT = true;
     public static final boolean SHOW_ON_PLAYER_LIST_DEFAULT = true;
     public static final int DEFAULT_SCALE = 10;
+    public static final int DEFAULT_NUM_EFFECT_SLOTS = 32;
     public static final int FILE_INTERVAL_DEFAULT = 5;
 
     public static String configName = CONFIG_NAME_DEFAULT;
@@ -35,6 +36,7 @@ public class ConfigurationHandler {
     public static boolean showInChat = SHOW_IN_CHAT_DEFAULT;
     public static boolean showOnPlayerList = SHOW_ON_PLAYER_LIST_DEFAULT;
     public static float Scale = (float) DEFAULT_SCALE;
+    public static int numEffectSlots = (int) DEFAULT_NUM_EFFECT_SLOTS;
     public static int fileInterval = FILE_INTERVAL_DEFAULT;
 
     public static Property propConfigName = null;
@@ -43,6 +45,7 @@ public class ConfigurationHandler {
     public static Property propShowInChat = null;
     public static Property propShowOnPlayerList = null;
     public static Property propscale = null;
+    public static Property propNumEffectSlots = null;
     public static Property propFileInterval = null;
     public static final Map<Alignment, Property> propAlignments = new HashMap<>();
 
@@ -84,6 +87,10 @@ public class ConfigurationHandler {
         propscale = configuration.get(Names.Config.Category.GENERAL, Names.Config.SCALE_NAME, DEFAULT_SCALE, Names.Config.SCALE_DESCRIPTION, 1, 20);
         propscale.setLanguageKey(Names.Config.LANG_PREFIX + "." + Names.Config.SCALE_NAME);
         Scale = (float) propscale.getInt(DEFAULT_SCALE);
+
+        propNumEffectSlots = configuration.get(Names.Config.Category.GENERAL, Names.Config.NUM_EFFECT_SLOTS_NAME, DEFAULT_NUM_EFFECT_SLOTS, Names.Config.NUM_EFFECT_SLOTS_DESCRIPTION, 16, 128);
+        propNumEffectSlots.setLanguageKey(Names.Config.LANG_PREFIX + "." + Names.Config.NUM_EFFECT_SLOTS_NAME);
+        numEffectSlots = (int) propNumEffectSlots.getInt(DEFAULT_NUM_EFFECT_SLOTS);
 
         propFileInterval = configuration.get(Names.Config.Category.GENERAL, Names.Config.FILE_INTERVAL, FILE_INTERVAL_DEFAULT, Names.Config.FILE_INTERVAL_DESC, 1, 60);
         propFileInterval.setLanguageKey(Names.Config.LANG_PREFIX + "." + Names.Config.FILE_INTERVAL);
