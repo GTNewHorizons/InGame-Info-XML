@@ -67,6 +67,8 @@ public final class Names {
         public static final String SCALE_DESCRIPTION = "The overlay will be scaled by this amount.(use this one, the other is deprecated)";
         public static final String FILE_INTERVAL = "fileInterval";
         public static final String FILE_INTERVAL_DESC = "The interval between file reads for the 'file' tag (in seconds).";
+        public static final String NUM_EFFECT_SLOTS_NAME = "numEffectSlots";
+        public static final String NUM_EFFECT_SLOTS_DESCRIPTION = "Number of effect slots' tags created for HUD (potioneffectX, potionnegativeX, potioniconX, potiondurationX, potiondurationticksX etc.), min: 16, max: 128";
 
         public static final String ALIGNMENT_DESC = "Offsets for %s (X<space>Y).";
 

@@ -225,6 +225,7 @@ ingameinfoxml.tag.potionduration.desc=Продолжительность эфф�
 ingameinfoxml.tag.potiondurationticks.desc=Продолжительность эффекта в тактах.
 ingameinfoxml.tag.potionicon.desc=Значок эффекта зелья.
 ingameinfoxml.tag.potionlargeicon.desc=Большой значок эффекта зелья.
+ingameinfoxml.tag.potionnegative.desc=§etrue§r если эффект зелья считается 'вредным', §efalse§r если 'полезным'.
 
 # gui - tag list - riding
 ingameinfoxml.tag.ridinghorse.desc=§eИстина§r если игрок верхом на лошади, §eложно§r в противном случае.
