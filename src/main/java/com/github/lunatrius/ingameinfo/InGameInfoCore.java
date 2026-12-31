@@ -14,8 +14,6 @@ import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.resources.IResource;
-import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
 
@@ -77,7 +75,7 @@ public class InGameInfoCore {
         try {
             Path root = directory.toPath().normalize();
             Path path = new File(directory, filename).toPath().normalize();
-            if (path.startsWith(root)) {
+            if (path.startsWith(root) && filename.chars().noneMatch(Character::isISOControl)) {
                 return path.toFile();
             }
         } catch (InvalidPathException ignored) {
@@ -229,9 +227,7 @@ public class InGameInfoCore {
                 inputStream = new FileInputStream(configFile);
             } else {
                 Reference.logger.debug("Loading default config...");
-                ResourceLocation resourceLocation = new ResourceLocation("ingameinfo", Names.Files.FILE_XML);
-                IResource resource = minecraft.getResourceManager().getResource(resourceLocation);
-                inputStream = resource.getInputStream();
+                inputStream = InGameInfoCore.class.getResourceAsStream("/assets/ingameinfo/" + Names.Files.FILE_XML);
             }
         } catch (Exception e) {
             Reference.logger.error("", e);

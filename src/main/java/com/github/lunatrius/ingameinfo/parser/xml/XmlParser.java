@@ -26,6 +26,7 @@ public class XmlParser implements IParser {
     public boolean load(InputStream inputStream) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            dbFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
             this.document = dBuilder.parse(inputStream);
             this.document.getDocumentElement().normalize();
