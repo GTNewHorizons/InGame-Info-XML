@@ -79,25 +79,33 @@ public enum Operation {
         public String getValue(Value value) {
             int size = value.values.size();
             int operandCount = (size - 2) / 2;
-            try {
-                double base = value.getDoubleValue(1);
-                for (int i = 2; i < 2 + operandCount; i++) {
-                    double operand = value.getDoubleValue(i);
-                    if (base == operand) {
-                        return value.getValue(operandCount + i);
+            String basestr = value.getValue(1);
+            if (Value.looksLikeDouble(basestr)) {
+                try {
+                    double base = Double.parseDouble(basestr);
+                    boolean allNumeric = true;
+                    for (int i = 2; i < 2 + operandCount; i++) {
+                        String opStr = value.getValue(i);
+                        if (!Value.looksLikeDouble(opStr)) {
+                            allNumeric = false;
+                            break;
+                        }
+                        if (base == Double.parseDouble(opStr)) {
+                            return value.getValue(operandCount + i);
+                        }
                     }
-                }
-                return size % 2 == 0 ? "" : value.getValue(size - 1);
-            } catch (NumberFormatException e) {
-                String basestr = value.getValue(1);
-                for (int i = 2; i < 2 + operandCount; i++) {
-                    String operand = value.getValue(i);
-                    if (basestr.equals(operand)) {
-                        return value.getValue(operandCount + i);
+                    if (allNumeric) {
+                        return size % 2 == 0 ? "" : value.getValue(size - 1);
                     }
-                }
-                return size % 2 == 0 ? "" : value.getValue(size - 1);
+                } catch (NumberFormatException ignored) {}
             }
+            for (int i = 2; i < 2 + operandCount; i++) {
+                String operand = value.getValue(i);
+                if (basestr.equals(operand)) {
+                    return value.getValue(operandCount + i);
+                }
+            }
+            return size % 2 == 0 ? "" : value.getValue(size - 1);
         }
     },
     NE {
@@ -106,25 +114,33 @@ public enum Operation {
         public String getValue(Value value) {
             int size = value.values.size();
             int operandCount = (size - 2) / 2;
-            try {
-                double base = value.getDoubleValue(1);
-                for (int i = 2; i < 2 + operandCount; i++) {
-                    double operand = value.getDoubleValue(i);
-                    if (base != operand) {
-                        return value.getValue(operandCount + i);
+            String basestr = value.getValue(1);
+            if (Value.looksLikeDouble(basestr)) {
+                try {
+                    double base = Double.parseDouble(basestr);
+                    boolean allNumeric = true;
+                    for (int i = 2; i < 2 + operandCount; i++) {
+                        String opStr = value.getValue(i);
+                        if (!Value.looksLikeDouble(opStr)) {
+                            allNumeric = false;
+                            break;
+                        }
+                        if (base != Double.parseDouble(opStr)) {
+                            return value.getValue(operandCount + i);
+                        }
                     }
-                }
-                return size % 2 == 0 ? "" : value.getValue(size - 1);
-            } catch (NumberFormatException e) {
-                String basestr = value.getValue(1);
-                for (int i = 2; i < 2 + operandCount; i++) {
-                    String operand = value.getValue(i);
-                    if (!basestr.equals(operand)) {
-                        return value.getValue(operandCount + i);
+                    if (allNumeric) {
+                        return size % 2 == 0 ? "" : value.getValue(size - 1);
                     }
-                }
-                return size % 2 == 0 ? "" : value.getValue(size - 1);
+                } catch (NumberFormatException ignored) {}
             }
+            for (int i = 2; i < 2 + operandCount; i++) {
+                String operand = value.getValue(i);
+                if (!basestr.equals(operand)) {
+                    return value.getValue(operandCount + i);
+                }
+            }
+            return size % 2 == 0 ? "" : value.getValue(size - 1);
         }
     };
 
