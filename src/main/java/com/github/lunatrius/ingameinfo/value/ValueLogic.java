@@ -147,27 +147,37 @@ public abstract class ValueLogic extends ValueComplex {
 
         @Override
         public String getValue() {
-            try {
-                double current = getDoubleValue(0);
-
-                for (Value operand : this.values.subList(1, this.values.size())) {
-                    double next = operand.getDoubleValue();
-                    if (current != next) {
-                        return String.valueOf(false);
+            final int size = this.values.size();
+            final String s0 = getValue(0);
+            if (looksLikeDouble(s0)) {
+                try {
+                    final double current = Double.parseDouble(s0);
+                    boolean allNumeric = true;
+                    for (int i = 1; i < size; i++) {
+                        final String si = this.values.get(i).getReplacedValue();
+                        if (!looksLikeDouble(si)) {
+                            allNumeric = false;
+                            break;
+                        }
+                        if (current != Double.parseDouble(si)) {
+                            return "false";
+                        }
                     }
-                }
-                return String.valueOf(true);
-            } catch (Exception e) {
-                String current = replaceVariables(getValue(0));
-
-                for (Value operand : this.values.subList(1, this.values.size())) {
-                    String next = replaceVariables(operand.getValue());
-                    if (!current.equals(next)) {
-                        return String.valueOf(false);
+                    if (allNumeric) {
+                        return "true";
                     }
+                } catch (Exception ignored) {
+                    // Fall through to string comparison
                 }
-                return String.valueOf(true);
             }
+            final String current = s0.indexOf('{') >= 0 ? replaceVariables(s0) : s0;
+            for (int i = 1; i < size; i++) {
+                final String next = this.values.get(i).getReplacedValue();
+                if (!current.equals(next)) {
+                    return "false";
+                }
+            }
+            return "true";
         }
     }
 
@@ -175,27 +185,37 @@ public abstract class ValueLogic extends ValueComplex {
 
         @Override
         public String getValue() {
-            try {
-                double current = getDoubleValue(0);
-
-                for (Value operand : this.values.subList(1, this.values.size())) {
-                    double next = operand.getDoubleValue();
-                    if (current == next) {
-                        return String.valueOf(true);
+            final int size = this.values.size();
+            final String s0 = getValue(0);
+            if (looksLikeDouble(s0)) {
+                try {
+                    final double current = Double.parseDouble(s0);
+                    boolean allNumeric = true;
+                    for (int i = 1; i < size; i++) {
+                        final String si = this.values.get(i).getReplacedValue();
+                        if (!looksLikeDouble(si)) {
+                            allNumeric = false;
+                            break;
+                        }
+                        if (current == Double.parseDouble(si)) {
+                            return "true";
+                        }
                     }
-                }
-                return String.valueOf(false);
-            } catch (Exception e) {
-                String current = replaceVariables(getValue(0));
-
-                for (Value operand : this.values.subList(1, this.values.size())) {
-                    String next = replaceVariables(operand.getValue());
-                    if (current.equals(next)) {
-                        return String.valueOf(true);
+                    if (allNumeric) {
+                        return "false";
                     }
+                } catch (Exception ignored) {
+                    // Fall through to string comparison
                 }
-                return String.valueOf(false);
             }
+            final String current = s0.indexOf('{') >= 0 ? replaceVariables(s0) : s0;
+            for (int i = 1; i < size; i++) {
+                final String next = this.values.get(i).getReplacedValue();
+                if (current.equals(next)) {
+                    return "true";
+                }
+            }
+            return "false";
         }
     }
 

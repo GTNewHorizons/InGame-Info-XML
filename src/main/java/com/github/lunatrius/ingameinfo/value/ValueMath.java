@@ -11,23 +11,34 @@ public abstract class ValueMath extends ValueComplex {
         return this.values.size() == 2;
     }
 
+    /** Int arithmetic if both operands are ints, else double, else "0". */
+    protected final String arithmetic(char op) {
+        try {
+            final String s0 = getValue(0);
+            final String s1 = getValue(1);
+            if (looksLikeInt(s0) && looksLikeInt(s1)) {
+                try {
+                    final int a = Integer.parseInt(s0);
+                    final int b = Integer.parseInt(s1);
+                    return String.valueOf(op == '+' ? a + b : op == '-' ? a - b : a * b);
+                } catch (NumberFormatException ignored) {}
+            }
+            if (looksLikeDouble(s0) && looksLikeDouble(s1)) {
+                final double a = Double.parseDouble(s0);
+                final double b = Double.parseDouble(s1);
+                return String.valueOf(op == '+' ? a + b : op == '-' ? a - b : a * b);
+            }
+            return "0";
+        } catch (Exception e) {
+            return "0";
+        }
+    }
+
     public static class ValueAdd extends ValueMath {
 
         @Override
         public String getValue() {
-            try {
-                int arg0 = getIntValue(0);
-                int arg1 = getIntValue(1);
-                return String.valueOf(arg0 + arg1);
-            } catch (Exception e1) {
-                try {
-                    double arg0 = getDoubleValue(0);
-                    double arg1 = getDoubleValue(1);
-                    return String.valueOf(arg0 + arg1);
-                } catch (Exception e2) {
-                    return "0";
-                }
-            }
+            return arithmetic('+');
         }
     }
 
@@ -35,19 +46,7 @@ public abstract class ValueMath extends ValueComplex {
 
         @Override
         public String getValue() {
-            try {
-                int arg0 = getIntValue(0);
-                int arg1 = getIntValue(1);
-                return String.valueOf(arg0 - arg1);
-            } catch (Exception e1) {
-                try {
-                    double arg0 = getDoubleValue(0);
-                    double arg1 = getDoubleValue(1);
-                    return String.valueOf(arg0 - arg1);
-                } catch (Exception e2) {
-                    return "0";
-                }
-            }
+            return arithmetic('-');
         }
     }
 
@@ -55,19 +54,7 @@ public abstract class ValueMath extends ValueComplex {
 
         @Override
         public String getValue() {
-            try {
-                int arg0 = getIntValue(0);
-                int arg1 = getIntValue(1);
-                return String.valueOf(arg0 * arg1);
-            } catch (Exception e1) {
-                try {
-                    double arg0 = getDoubleValue(0);
-                    double arg1 = getDoubleValue(1);
-                    return String.valueOf(arg0 * arg1);
-                } catch (Exception e2) {
-                    return "0";
-                }
-            }
+            return arithmetic('*');
         }
     }
 
